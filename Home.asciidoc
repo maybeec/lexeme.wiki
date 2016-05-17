@@ -1,3 +1,35 @@
-= Welcome to the LeXeMe wiki! =
+:toc:
+toc::[]
+:idprefix:
+:idseparator: -
+= Getting Started
 
-Here you will find everything to know about LeXeMe!
+== Description
+The Language-aware XML Merger (for short LeXeMe) is a 2-way XML merger that takes namespaces into account and allows to influence the structural merge by declaring additional structural information. Therefore, a so called _merge schema_ can be specified for each namespace, which itself is a XML document that will be parsed and used by the XmlLawMerger as an additional input for the structural merge. 
+
+== Features
+A merge schema allows to specify ...
+
+* ... in which case XML node of the base document and patch document are considered the same
+* ... XML elements can or should occur only once or more often as children of a specific XML node
+* ... whether the value of an attribute of the patch is allowed to be attached to the base value or not
+* ... whether the textual content of an XML node of the patch is allowed to be attached to the base textual content or not
+* ... different merge rules (called _handlings_) depending on the XML elements location in the DOM node tree 
+
+The XmlLawMerger is able to ...
+
+* ... perform four conflict handlings (override with patch's or base's contents as well as attaching attributes and text contents when it's desired or not)
+* ... optionally validate the merge result 
+
+== Usage
+The api of the xml-law-merger library is the `XmlLawMerger` class. 
+
+To instanciate a merger one must specify a folder containing merge schemas altough the presence of merge schemas in this folder is optional.
+[source, java]
+XmlLawMerger merger = XmlLawMergerfactory.build("path/to/merge/schemas/");
+
+The merger is now set and ready to merge XMl documents. Depending on the namespace of the documents the algorithm chooses the corresponding merge schema (if one is found).
+[source, java]
+Document result = merger.merge(baseDoc, patchDoc, c);
+
+Where _c_ is one of the four possible conflict handling types.

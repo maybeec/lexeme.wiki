@@ -1,0 +1,50 @@
+:toc:
+toc::[]
+:idprefix:
+:idseparator: -
+= The merge process
+This section covers the merge algorithm and the way it uses the merge schemas.
+
+== Chosing the merge schema
+The merge algorithm choses the merge schemas on its own, depending on the namespaces it encounters during the merge. As shown on the _Home_ page the api expects the path to a folder containing the merge schemas. If the algorithm encounters a namespace it choses the first merge schema for this namespace from the folder. 
+
+[WARNING]
+It is possible to have multiple merge schemas for a namespace uri in the folder altough it is not encouraged since it can't be predicted which one of the suitable merge schemas will be used.
+
+== Conflict handling
+The algorithm supports four conflict handling modes for the merge process. 
+
+* `BASEOVERWRITE`
+* `BASEATTACHOVERWRITE`
+* `PATCHOVERWRITE`
+* `PATCHATTACHOVERWRITE`
+
+The conflict handling has an effect on how the textual content and the attributes of the elements will be merged. Elements itself will always be merged or attached. The `BASEOVERWRITE` mode will use the value present in the base document. `PATCHOVERWRITE` is analogous prefering the patch document. The `ATTACH` modes will use the _attachable_ and _separationString_ attributes in the `<Attribute>` and `<Content>` elements. If an `ATTACH` mode is used the patch value will be attached to the base value in all attributes or textual contents marked as _attachable_. The value of _separationString_ will be used to separate the base and patch values. 
+
+== Traversing the <Handling> tree
+The algorithm works recusive on the input documents and the merge schema has to be seen as a tree of <Handling> elements. The algorithm starts at the merge schemas root (which is an extended `<Handling>`) and adds all nodes in `./child::Handling` to the current _handling scope_. Since the root elements of the input documents are mergeable (otherwise an exception would be thrown) they get machted with each other and their child nodes get merged as stated in the lower <Handling> nodes. 
+
+If there is a match between a base element and a patch element the corresponding handling will be loaded from the handling scope. Two elements match if the specified criterion evaluated ob ith elements yields an equivalent result. If there is no such handling, a default will be returned. The new handling has an own handling scope containing the scope of its parent, all nodes in `./child::Handling` and refernced handling objects (if a _scope-ref_ attribute is present). Handling objects in the parent's scope can be replaced by child handling objects if their _for_ and _where_ attributes are identical. Referenced handling objects will be added to the scope without further checking and therefore should be overwritten by the current handling's child nodes.
+
+[TIP]
+A `<Handling>` is visible in `./parent::*/descendant::Handling` until it gets overwritten. 
+
+The current handling is always associated with a namespace (or two if another handling was referenced). If two elements of one other namespace get matched a, whole new  and independend merge process starts with those elements as document roots. The result will be attached to the current document as a normal element. 
+
+Elements that don't get matched with an element in the other document will be attached below the matched elements namewise (i.e first the matched `<a>`, then the single `<a>`, then the matched `<b>` and so on ...).
+
+Furthermore the algorithm keeps track of the elements declared _unique_ by it's handling objects. If an _unique_ element in the current `./child::*` axis occurs more than once an exception will be thrown (`MultipleInstancesOfUniqueElementException`). 
+
+After merging the child elements the algorithm merges the attributes according to the `<Attribute>` objects and the textual content according to the `<Content>` object. If an `<Attribute>` object for a specific attribute isn't specified, the default `<Attribute attachable="false">` will be used. This holds analogous for the textual content.   
+
+== Validating the result
+After the merge process finished the result can be validated against it's referenced document definitions. As for now the validation only supports locally stored definitions. Declaring a definition via URL is currently not supported. 
+
+By default the validation process uses the schema information from the result document. Declaring the _location_ attribute in the `<Definition>` element of the merge schema or one of its child nodes replaces the information from the _schema-location_ attribute in the merge result for the validation. If the merge result isn't a valid document of it's namespace an excpetion will be thrown (`ValidationException`). 
+
+In some cases the document definition specifies a more complex structure that the algorithm can't sustain during the merge process (i.e. exactly 3 elements of a type or a structure like `<a/> <b/> <a/>`). Then it's possible to deactivate the validation via 
+[source, java]
+xmlLawMerger.setValidation(false);
+
+The validation of subdocuments is deactivated by default. 
+

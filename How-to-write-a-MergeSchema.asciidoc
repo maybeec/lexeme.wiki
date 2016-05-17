@@ -1,0 +1,70 @@
+:toc:
+toc::[]
+:idprefix:
+:idseparator: -
+= XML LAW Merge - Language aware XML Merge
+
+== How to write a MergeSchema
+This chapter provides you with the necesarry knowledge about how to write a MergeSchema for a namespace.
+
+=== Prerequisites 
+* The page *The MergeSchema*
+* Knowledge of the XML namespace you want to write the merge schema for.
+* The document definition (a XML Schema Definition or a Document Type Definition)
+
+=== The MergeSchema
+This chapter provides a set of questions that will lead you through the creation of a MergeSchema.
+
+==== The Definition element
+* What is the uri of the namespace this MergeSchema will cover? Use the uri for the `namespace` attribute
+* Is the `schemaLocation` of the documents to be merged pointing at a remote file? Use the location of a local schema for the `location` attribute. If the `schemaLocation` points to a local file the `location` attribute can be left blank.
+* Can there be another namespace uri for the document definition? If yes add an `<AdditionalNamespace>` to the `<Definition>` element. 
+
+[source, xml]
+<Definition namespace="http://someNamespace.uri" location="path/to/local/schema">
+  <AdditionalNamespace namespace="http://someNamespace-v-1-2.uri"/>
+</Definition>
+
+
+==== The DefaultCriterion
+The `DefaultCriterion` element is optional. It will be used in all `Handling` elements with no `Criterion` specified. Its default is 
+
+[source, xml]
+<DefaultCriterion xpath="./" ordered="false"/>
+
+* What xpath expression can identify the most elements in the schema? Consider using that expression for the _xpath_ attribute. i.e. if most of the elements can be identified via an _id_ attribute consider setting _xpath="./@id"_.
+
+* Will the evaluation of the xpath expression return a set and will the ordering of the set be relevant? Set _ordered="true"_
+
+==== The Handling tree
+* Defines the schema definition a unique root for all documents of this namespace? If no set _root="false"_ in the MergeSchemas root. If yes use it's name for the _for_ attribute of the MergeSchema.
+
+Take an element (other than the _unique root_) and process the following list of questions.
+
+* Does the element extend another element? Set _scope-ref="someLabel"_ and _namespace-ref="someNamespaceUri"_. 
+* Will this handling ever be referenced by another handlign? Then you should give it a document wide unique label with _label="someUnique"_.
+
+* Use the name of the element for the _for_ attribute.
+* Should this element occur only once per sibling axis? If yes set _unique="true"_
+* Can't the element be identified using the DefaultCriterion? If yes
+. Set the _Criterion_ element with _xpath="./some/x/@path" ordered="true"_
+. If the element is declared as _unique_ consider setting _xpath="true()"_ to match those elements in any case.
+* For all attributes of the element
+. Can you attach values to the attribute value? If yes set an _Attribute_ with _name_ as the name of the attribute and _attachable="true"_. 
+.. Is a string needed to separate the attached values? Use that string for the _separationString_ attribute
+* Can you attach values to the textual content of the element? Proceed analogous to the attributes. 
+
+[source, xml]
+<MergeSchema for="rootElement">
+    <Definition .../>
+    <DefaultCriterion xpath="./default/@xpath"/>
+    <Handling for="anElement">
+        <Handling for="anotherElement" unique="true">
+            <Criterion xpath="./another/x/@path"/>
+        </>
+        <Attribute name="someList" attachable="true" separationString=","/>
+    </>
+</>
+
+Repeat the steps from above for each child element recursivly. 
+If you've answered all questions with _no_ for an handling and all it's child handlings those handlings are covered by the default behavior and don't need to be written down. 
