@@ -4,67 +4,65 @@ toc::[]
 :idseparator: -
 = XML LAW Merge - Language aware XML Merge
 
-== How to write a MergeSchema
-This chapter provides you with the necesarry knowledge about how to write a MergeSchema for a namespace.
+== How to write a mergeschema
+This chapter provides you with the necesary knowledge about how to write a mergeschema for a namespace.
 
-=== Prerequisites 
-* The page *The MergeSchema*
+=== Prerequisites
+* The page *The merge schema*
 * Knowledge of the XML namespace you want to write the merge schema for.
 * The document definition (a XML Schema Definition or a Document Type Definition)
 
-=== The MergeSchema
+=== The merge schema
 This chapter provides a set of questions that will lead you through the creation of a MergeSchema.
 
 ==== The Definition element
-* What is the uri of the namespace this MergeSchema will cover? Use the uri for the `namespace` attribute
+* What is the uri of the namespace this merge schema will cover? Use the uri for the `namespace` attribute
 * Is the `schemaLocation` of the documents to be merged pointing at a remote file? Use the location of a local schema for the `location` attribute. If the `schemaLocation` points to a local file the `location` attribute can be left blank.
-* Can there be another namespace uri for the document definition? If yes add an `<AdditionalNamespace>` to the `<Definition>` element. 
+* Can there be another namespace uri for the document definition? If yes add an `<additional-namespace>` to the `<definition>` element.
 
 [source, xml]
-<Definition namespace="http://someNamespace.uri" location="path/to/local/schema">
-  <AdditionalNamespace namespace="http://someNamespace-v-1-2.uri"/>
-</Definition>
+<definition namespace="http://someNamespace.uri" location="path/to/local/schema">
+  <additional-namespace namespace="http://someNamespace-v-1-2.uri"/>
+</definition>
 
 
-==== The DefaultCriterion
-The `DefaultCriterion` element is optional. It will be used in all `Handling` elements with no `Criterion` specified. Its default is 
+==== The Default Criterion
+The `default-criterion` element is optional. It will be used in all `handling` elements with no `cirterion` specified. Its default is
 
 [source, xml]
-<DefaultCriterion xpath="./" ordered="false"/>
+<default-criterion xpath="./" ordered="false"/>
 
-* What xpath expression can identify the most elements in the schema? Consider using that expression for the _xpath_ attribute. i.e. if most of the elements can be identified via an _id_ attribute consider setting _xpath="./@id"_.
+* What xpath expression can be used to identify the most elements in the namespace? Consider using that expression for the _xpath_ attribute. i.e. if most of the elements can be identified via an _id_ attribute consider setting _xpath="./@id"_.
 
 * Will the evaluation of the xpath expression return a set and will the ordering of the set be relevant? Set _ordered="true"_
 
 ==== The Handling tree
-* Defines the schema definition a unique root for all documents of this namespace? If no set _root="false"_ in the MergeSchemas root. If yes use it's name for the _for_ attribute of the MergeSchema.
+* Defines the schema definition a single possible root for all documents of this namespace (i.e. will all documents of that namespace have the same root tag) ? If no set _root="false"_ in the merge schema's root.
 
-Take an element (other than the _unique root_) and process the following list of questions.
+For all elements in the namespace an `handling` element is created as follows:
 
-* Does the element extend another element? Set _scope-ref="someLabel"_ and _namespace-ref="someNamespaceUri"_. 
-* Will this handling ever be referenced by another handlign? Then you should give it a document wide unique label with _label="someUnique"_.
-
-* Use the name of the element for the _for_ attribute.
+* Use the local name of the element for the _for_ attribute.
+. Does this `handling` overwrite an already existing `handling` element? If yes set this `handling` as a child of the `handling` that covers the elements parent. If no set this `handling` as a sibling to the last one created.
 * Should this element occur only once per sibling axis? If yes set _unique="true"_
-* Can't the element be identified using the DefaultCriterion? If yes
-. Set the _Criterion_ element with _xpath="./some/x/@path" ordered="true"_
-. If the element is declared as _unique_ consider setting _xpath="true()"_ to match those elements in any case.
+* Can you attach values to the textual content of the element? If yes then set _attach-text="true"_ in the `handling` element.
+* Does the element extend another element? Set _scope-ref="someLabel"_ and _namespace-ref="someNamespaceUri"_ with "someNamespaceUri" pointing to the parent namespace and "someLabel" pointing to the `handling` element in "someNamespaceUri"'s merge schema. That so refered `handling` element needs it's *label* attribute set to "someLabel" to be found.
+* Will this handling ever be referenced by another `handling`? Then you should give it a document wide unique label with _label="someUnique"_.
+* Can't the element be identified using the default criterion? If yes
+. Set a `criterion` element with _xpath="./some/x/@path"_ whith "./some/x/@path" refering to the elements matching relevant properties.
+.. If the outcome of the xpath evaluation is a list of nodes and their order is important for a match then set _ordered="true"_.
+.. If the element is declared as _unique_ consider setting _xpath="true()"_ to match those elements in any case.
 * For all attributes of the element
-. Can you attach values to the attribute value? If yes set an _Attribute_ with _name_ as the name of the attribute and _attachable="true"_. 
+. Can you attach values to the attribute value? If yes set an _attribute_ with _name_ as the name of the attribute and _attachable="true"_.
 .. Is a string needed to separate the attached values? Use that string for the _separationString_ attribute
-* Can you attach values to the textual content of the element? Proceed analogous to the attributes. 
 
 [source, xml]
-<MergeSchema for="rootElement">
-    <Definition .../>
-    <DefaultCriterion xpath="./default/@xpath"/>
-    <Handling for="anElement">
-        <Handling for="anotherElement" unique="true">
-            <Criterion xpath="./another/x/@path"/>
+<merge-schema for="rootElement">
+    <definition .../>
+    <default-criterion xpath="./default/@xpath"/>
+    <handling for="anElement">
+        <handling for="anotherElement" unique="true">
+            <criterion xpath="./another/x/@path"/>
         </>
-        <Attribute name="someList" attachable="true" separationString=","/>
+        <attribute name="someList" attachable="true" separationString=","/>
     </>
 </>
-
-Repeat the steps from above for each child element recursivly. 
-If you've answered all questions with _no_ for an handling and all it's child handlings those handlings are covered by the default behavior and don't need to be written down. 

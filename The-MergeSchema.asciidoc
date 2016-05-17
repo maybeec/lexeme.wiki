@@ -2,42 +2,42 @@
 toc::[]
 :idprefix:
 :idseparator: -
-= The MergeSchema
+= The mergeschema
 
 In this section the merge schema and it's elements will be described.
 
 == The document root <MergeSchema>
 The `<MergeSchema>` element is the root of any merge schema. Since it's extends the `<Handling>` element, only _root_ attribute will be described.
 
-Most namespaces define a single possible root for its documents although some namespaces definie multiple possible roots. The _root_ attribute specifies these two options. Strictly speaking the _root_ attribute has to be set to _false_ if there is not exactly one possible root element. The attributes default is _true_. 
+Most namespaces define a single possible root for its documents although some namespaces definie multiple possible roots. The _root_ attribute specifies these two options. Strictly speaking the _root_ attribute has to be set to _false_ if there is not exactly one possible root element. The attributes default is _true_.
 
 If the attribute is set to _false_ the merge process will consider one of the children of `<MergeSchema>` as its new merge schema root.
 
 The `<MergeSchema>` element has exactly one mandatory `<Definition>` element and an optional `<DefaultCriterion>` element as well as the children of an `<Handling>` element.
 
 == Defining the namespace with <Definition>
-The `<Definition>` element specifies the namespace this merge schema describes. The URI of the namespace has to be set in the mandatory _namespace_ attribute. For the optional validation of the merge result the attributes _location_ and _type_ should be set. _location_ specifies the location of the namespaces definition. _type_ specifies the type of the definition. Default and only at the moment working option is _xsd_. 
+The `<Definition>` element specifies the namespace this merge schema describes. The URI of the namespace has to be set in the mandatory _namespace_ attribute. For the optional validation of the merge result the attributes _location_ and _type_ should be set. _location_ specifies the location of the namespaces definition. _type_ specifies the type of the definition. Default and only at the moment working option is _xsd_.
 
 In some cases (i.e. using xsd's from the Spring framework) it can be desirable to create a merge schema for multiple namespaces. In that case it is possible to place `<AdditionalNamespace>` elements under the `<Definition>` element. The <AdditionalNamespace> element has the same attributes as the `<Definition>` element altough the information of the `<Definition>` element will always considered first.
 
 == Defining the default matching with <DefaultCriterion>
-To prevent the merge schema from redundancies it is possible to specify a default matching rule. The exact function of the _xpath_ and _ordered_ attributes will be described in the `<Criterion>` section. 
+To prevent the merge schema from redundancies it is possible to specify a default matching rule. The exact function of the _xpath_ and _ordered_ attributes will be described in the `<Criterion>` section.
 
-The `<DefaultCriterion>` will always be plugged in when an <Handling> element doesn't have its own `<Criterion>` element. 
+The `<DefaultCriterion>` will always be plugged in when an <Handling> element doesn't have its own `<Criterion>` element.
 
 == The element merge rule <Handling>
 The `<Handling>` element describes a merge rule for a specific element in the target namespace as well as its children, attributes and textual contents. The element on that the rules will be applied is specified in the _for_ attribute. The _for_ attribute must contain the local name of the element.
 
 In most of the cases an element can occur once or arbitarily often. And even if an element is allowed by its namespace to occur more than once it may be desirable to limit the occurence of this element. To ensure an element will be unique in its axis in the merge result, the _unique_ attribute can be set to _true_. If set to _true_ the algorithm will exit with errors if the specified elements in base and patch can't be merged in a single element.
 
-Since it may be desirable to define multiple parallel rules for one element (i.e. if the element is the first in a container or not) the _where_ attribute can be used to distinguish between those rules. The _where_ attribute contains similiar to `<Criterion>'s` _xpath_ attribute a valid _XPath_ expression altough _where_s expression has to be evaluated into a boolean value. Therefore _where_ uses the default value _true()_. 
+Since it may be desirable to define multiple parallel rules for one element (i.e. if the element is the first in a container or not) the _where_ attribute can be used to distinguish between those rules. The _where_ attribute contains similiar to `<Criterion>'s` _xpath_ attribute a valid _XPath_ expression altough _where_s expression has to be evaluated into a boolean value. Therefore _where_ uses the default value _true()_.
 
-In some cases it may be necessary to redefine a merge rule for a specific element tag (i.e. a xsd allows to define the _type_ of an element independent from it's _tag_). On the other hand it would be highly redundant to define the same `<Handling>` element over and over again everytime the element can occur. To handle these two issues each `<Handling>` element has a _visibility_ and can be _overwritten_. As stated in *The merge process* page each `<Handling>` is visible for `./parent::*/descendant::*` and therefore needs only to be defined once at top level. An `<Handling>` element overwrites another further up the document tree if both the _for_ and the _where_ attribute are identical. 
+In some cases it may be necessary to redefine a merge rule for a specific element tag (i.e. a xsd allows to define the _type_ of an element independent from it's _tag_). On the other hand it would be highly redundant to define the same `<Handling>` element over and over again everytime the element can occur. To handle these two issues each `<Handling>` element has a _visibility_ and can be _overwritten_. As stated in *The merge process* page each `<Handling>` is visible for `./parent::*/descendant::*` and therefore needs only to be defined once at top level. An `<Handling>` element overwrites another further up the document tree if both the _for_ and the _where_ attribute are identical.
 
-Each `<Handling>` suffices the regular Term `<Criterion>*,<Handling>*,<Attribute>*,<Content>?`. 
+Each `<Handling>` suffices the regular Term `<Criterion>*,<Handling>*,<Attribute>*,<Content>?`.
 
 ==== Refering other merge schemas
-Namespaces allow to extend elements even from other namespaces. To handle this structural inheritance in the merge process, the algorithm loads the base namespace with the needed `<Handling>` elements. The base <Handling> to be used has to be declared with a document wide unique name in the _label_ attribute. This label can be referenced in the extending `<Handling>` element via the _scope-ref_ and _namespace-ref_ attributes, where the _scope-ref_ contains the unique name of a _label_ attribute and the _namespace-ref_ the namespace, used to point to the specific merge schema for that namespace. 
+Namespaces allow to extend elements even from other namespaces. To handle this structural inheritance in the merge process, the algorithm loads the base namespace with the needed `<Handling>` elements. The base <Handling> to be used has to be declared with a document wide unique name in the _label_ attribute. This label can be referenced in the extending `<Handling>` element via the _scope-ref_ and _namespace-ref_ attributes, where the _scope-ref_ contains the unique name of a _label_ attribute and the _namespace-ref_ the namespace, used to point to the specific merge schema for that namespace.
 
 === Defining matchings with <Criterion>
 To determine if an element in the base document can be matched with an element in the patch the algorithm evaluates the `<Criterion>` elements in the specific `<Handling>`. The use of a `<Criterion>` is optional (see the `<DefaultCriterion>` section).
@@ -49,26 +49,26 @@ If the _xpath_ evalutation returns a set of XML elements (i.e. "./child::*") the
 === Defining merge rules for attributes with <Attribute>
 The `<Attribute>` element specifies the merge behavior of an attribute. The name of the attribute is set in the _for_ attribute of `<Attribute>`. If the attributes value can be attached during a merge (i.e. a list) this can be specified via the _attachable_ attribute (_true_ if the attributes value is attachable). If the values need to be seperated by any sign (i.e. a semicolon) this can be specified in the _separationString_ attribute. Default is the emtpy string.
 
-Setting an `<Attribute>` element is optional. If none is set for a given attribute _attachable="false"_ will be used. 
+Setting an `<Attribute>` element is optional. If none is set for a given attribute _attachable="false"_ will be used.
 
 === Definining merge rules for the textual content with <Content>
 The `<Content>` element is very similar to the `<Attribute>` element. _attachable_ and _separationString_ have the same meaning and defaults as in `<Attribute>`. Since the different text nodes aren't easy to distinguish, only one `<Content>` element per `<Handling>` is allowed. Therefore a _for_ attribute is not needed in the `<Content>` element.
 
-== A simple example
+== A small example
 [source, xml]
-<MergeSchema for="the-root">
-  <Definition namespace="http://example.com">
-    <AdditionalNamespace namespace="http://example-v1.com"/>
-  </Definition>
-  <DefaultCriterion xpath="true()"/>
-  <Handling for="element-a">
-    <Criterion xpath="./@id"/>
-    <Handling for="child-a" unique="true">
-      <Attribute for="list" attachable="true" separationString=","/>
-    </Handling>
-    <Handling for="child-b" scope-ref="someLabel" namespace-ref="http://otherNamespace.com">
-      <Criterion xpath="./child::child-b" ordered="true"/>
-    </Handling>
-  </Handling>
-</MergeSchema>
-  
+<merge-schema for="the-root">
+  <definition namespace="http://example.com">
+    <additional-namespace namespace="http://example-v1.com"/>
+  </definition>
+  <default-criteroin xpath="true()"/>
+  <handling for="element-a">
+    <criterion xpath="./@id"/>
+    <handling for="child-a" unique="true">
+      <attribute for="list" attachable="true" separationString=","/>
+    </handling>
+    <handling for="child-b" scope-ref="someLabel" namespace-ref="http://otherNamespace.com">
+      <criterion xpath="./child::child-b" ordered="true"/>
+    </handling>
+  </handling>
+</merge-schema>
+
