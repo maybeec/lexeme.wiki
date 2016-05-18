@@ -3,8 +3,7 @@ toc::[]
 :idprefix:
 :idseparator: -
 = LeXeMerger
-
-==Build State
+== Build State
 image:https://maven-badges.herokuapp.com/maven-central/com.github.maybeec/lexeme/badge.svg?style=flat-square[https://maven-badges.herokuapp.com/maven-central/com.github.maybeec/lexeme/]
 
 |===
