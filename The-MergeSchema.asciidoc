@@ -2,7 +2,7 @@
 toc::[]
 :idprefix:
 :idseparator: -
-= The mergeschema
+= The merge schema
 
 In this section the merge schema and it's elements will be described.
 
@@ -20,7 +20,7 @@ The `<definition>` element specifies the namespace this merge schema describes. 
 
 In some cases (i.e. using xsd's from the Spring framework) it can be desirable to create a merge schema for multiple namespaces. In that case it is possible to place `<additional-namespace>` elements under the `<definition>` element. The `<additional-namespace>` element has the same attributes as the `<definition>` element altough the information of the `<definition>` element will always considered first.
 
-== Defining the default matching with <DefaultCriterion>
+== Defining the default matching with `<default-criterion>`
 To prevent the merge schema from redundancies it is possible to specify a default matching rule. The exact function of the _xpath_ and _ordered_ attributes will be described in the `<criterion>` section.
 
 The `<default-criterion>` will always be plugged in when an <Handling> element doesn't have its own `<criterion>` element.
