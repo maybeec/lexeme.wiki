@@ -49,7 +49,7 @@ The properties to determine a match between two elements the merge schema uses _
 If the _xpath_ evalutation returns a set of XML elements (i.e. "./child::*") they're compared to each other via their String representation. If the ordering of those nodes is relevant this can be specified via `<criterion>'s` _ordered_ attribute. Setting _ordered_ to _true_ two elements match if and only if the _xpath_ expression returns the same nodes in the same ordering. Default is _false_.
 
 === Defining merge rules for attributes with `<attribute>`
-The `<attribute>` element specifies the merge behavior of an attribute. The name of the attribute is set in the _for_ attribute of `<attribute>`. If the attributes value can be attached during a merge (i.e. a list) this can be specified via the _attachable_ attribute (_true_ if the attributes value is attachable). If the values need to be seperated by any sign (i.e. a semicolon) this can be specified in the _separationString_ attribute. Default is the emtpy string. Setting an `<attribute>` element is optional. If none is set for a given attribute _attachable="false"_ will be used.
+The `<attribute>` element specifies the merge behavior of an attribute. The name of the attribute is set in the _for_ attribute of `<attribute>`. If the attributes value can be attached during a merge (i.e. a list) this can be specified via the _attachable_ attribute (_true_ if the attributes value is attachable). If the values need to be seperated by any sign (i.e. a semicolon) this can be specified in the _separation-string_ attribute. Default is the emtpy string. Setting an `<attribute>` element is optional. If none is set for a given attribute _attachable="false"_ will be used.
 
 == A small example
 [source, xml]
@@ -57,7 +57,7 @@ The `<attribute>` element specifies the merge behavior of an attribute. The name
   <definition namespace="http://example.com">
     <additional-namespace namespace="http://example-v1.com"/>
   </definition>
-  <default-criteroin xpath="true()"/>
+  <default-criterion xpath="true()"/>
   <handling for="element-a">
     <criterion xpath="./@id"/>
     <handling for="child-a" unique="true">
