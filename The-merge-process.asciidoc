@@ -25,27 +25,43 @@ The conflict handling has an effect on how the textual content and the attribute
 == Merging two elements
 The merge algorithm works recursively on the input documents. Therefore we will only cover the merge of two elements in it's length here.
 
+=== Preparations
+
+TODO
+
 === Merging the attributes
 The algorithm starts with merging the attributes from the element from the base document and the one from the patch document (for simplicity we'll refere those two elements with _base element_ and _patch element_). For a given attribute it's value in the merged document (namely the _merge result_) depends on the used conflict handling and the attributes existence in the base and the patch element. In the following table you see the possible outcomes when merging the attributes. In the table _Base and Patch exist_ means that in botch base and patch element the attribute is set. _B_ refers to the value of the attribute in the base element and _S_ is the value of the `<attribute>`'s _separation-string_ attribute.
 
 .Merge results for attributes
-[cols="7*^"]
+[cols="7*^.^"]
 |===
 3.3+| 4.1+|`ConflictHandlingType`
       2.1+|`BASEOVERWRITE` 2.1+|`PATCHOVERWRITE`
                         | |`ATTACH`| |`ATTACH`
 1.6+|`<attribute>` 1.3+|`attachable=true`|Base and Patch exist|B|B+S+P|P|B+S+P
-                     |only Base exists |B|B|B|B
-                     |only Patch exists |P|P|P|P
-              1.3+|`attachable=false`|Base and Patch exist|B|B|P|P
-                     |only Base exists |B|B|B|B
-                     |only Patch exists |P|P|P|P
+                     |only Base exists 4.1+|B
+                     |only Patch exists 4.1+|P
+              1.3+|`attachable=false`|Base and Patch exist 2.1+|B 2.1+|P
+                     |only Base exists 4.1+|B
+                     |only Patch exists 4.1+|P
 |===
 
+=== Merging child nodes
+==== Preparation
+The merge of the child nodes (elements and text nodes) uses the base element as a basis. Depending on the used conflict handling the base or the patch element are cleared from any text nodes (i.e If the used conflict handling is `BASEOVERWRITE` the patch element is cleared from it's text nodes and if it is `PATCHOVERWRITE` this goes analogous for the base element. In case of an attaching conflict handling no text nodes are discarded).
 
-<!--The algorithm works recursive on the input documents. The merge schema has to be seen as a tree of `<handling>` elements. The algorithm starts at the merge schemas root (which is an extended `<Handling>`) and adds all nodes in `./child::Handling` to the current _handling scope_. Since the root elements of the input documents are mergeable (otherwise an exception would be thrown) they get machted with each other and their child nodes get merged as stated in the lower <Handling> nodes.-->
+==== Matching and Merging of Elements
+Now for each child element in the patch element a match is searched in the base element. To do this the `<handling>` element for each child element _p_ in the patch is retrieved. The namespace of _p_
+is relevant on how the recursive element merge is invoked but of no interest in this section. To determine a match between an base element _b_ and _p_ the retrieved `<handling>` elements `<criterion>` is considered. Depending in it's _xpath_ evaluation _b_ and _p_ can be declared to match and represent the same object. The merge algorithm is then invoked on _b_ and _p_ and it's result replaces _b_ in the base. _p_ is then removed from the patch.
 
-If there is a match between a base element and a patch element the corresponding handling will be loaded from the handling scope. Two elements match if the specified criterion evaluated ob ith elements yields an equivalent result. If there is no such handling, a default will be returned. The new handling has an own handling scope containing the scope of its parent, all nodes in `./child::Handling` and refernced handling objects (if a _scope-ref_ attribute is present). Handling objects in the parent's scope can be replaced by child handling objects if their _for_ and _where_ attributes are identical. Referenced handling objects will be added to the scope without further checking and therefore should be overwritten by the current handling's child nodes.
+For this procedure text nodes are considered part of the predeccesing  element. If the first child nodes of the patch element are only text nodes they're considered part of the subsequent element. Text nodes coming from the patch are always placed behing text nodes from the base.
+
+==== Handling the Remaining Patch Elements.
+If the patch element still has child nodes they are now accumulated into the base element. To sustain as much ordered structure from the base and the patch elements a mapping is created between the original base and patch elements. Such a map is shown below:
+
+TODO Map
+
+= Legacy Documentation
 
 [TIP]
 A `<Handling>` is visible in `./parent::*/descendant::Handling` until it gets overwritten.
