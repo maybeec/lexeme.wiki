@@ -60,7 +60,7 @@ For this procedure text nodes are considered part of the predeccesing  element. 
 If the patch element still has child nodes they are now accumulated into the base element. To sustain as much ordered structure from the base and the patch elements a mapping is created between the original base and patch elements. The mapping can be understood as an _alignment_ of the base and the patch element. Such an alignment can be seen below.
 
 .Example for the document alignment
-image::resources/mapping.png
+image::resources/mapping.png[]
 
 As it is shown in the figure above the element `<a>` above `<b>` will also be there in the merge result. The elements between `<b>` and  `<d>` will be kept between the two although the elements from the patch will be insterted after the elements from the base. This behavior is independent of the chosen `ConflictHandlingType`.
 
