@@ -27,7 +27,11 @@ The merge algorithm works recursively on the input documents. Therefore we will 
 
 === Preparations
 
-TODO
+==== Document wide preparations
+After starting the merge process with a base document and a patch document we first determine the used namespaces. Since each document can define it's own namespace prefixes an unique mapping between prefixes and namespaces is created. The prefix used in the base is prefered here and the mapping is then applied to both input documents. If the namespaces of the base and the patch document do not match the merge is considered not possible and an exception is thrown.
+
+==== Element specific preparations
+Before the actual merge process of two elements the list of visible `<handling>` elements is updated (see _The Merge Schema_). This includes replacing overwriten `<handling>` elements as well as adding the referenced `<handling>` elements from the `namespace-ref` and `label-ref` attributes of the `<handling>` element for the input elements. `<handling>` elements for the recursive call of the merge algorithm are chosen from this list.
 
 === Merging the attributes
 The algorithm starts with merging the attributes from the element from the base document and the one from the patch document (for simplicity we'll refere those two elements with _base element_ and _patch element_). For a given attribute it's value in the merged document (namely the _merge result_) depends on the used conflict handling and the attributes existence in the base and the patch element. In the following table you see the possible outcomes when merging the attributes. In the table _Base and Patch exist_ means that in botch base and patch element the attribute is set. _B_ refers to the value of the attribute in the base element and _S_ is the value of the `<attribute>`'s _separation-string_ attribute.
@@ -72,4 +76,6 @@ The main goal of this merge algorithm is to preserve as much information from th
 * an element occurs once or arbitrary often as a child element
 * only occurs in a sequence (i.e. `abbbc` but not `ababac`) or it's position isn't relevant to the document definition (in XSD this is declared with the `<xsd:choice/>` element)
 
-With this assumptions some structures cannot be sustained and a valid merge won't be possible with some valid documents as input.
+With this assumptions some structures cannot be sustained and a valid merge won't be possible with some valid documents as input. But this assumptions are met by most of the popular document definitions leading to a valid merge result. To check the conformity of the merge result with the document definition the algorithm ends with an validation.
+
+The validation is only once per document merge performed and in the current implementation only possible for `XSD` defined documents. If the merge schema specifies an `XSD` in it's `<definition>` element this `XSD` is used for validation. Otherwise it is tried to fetch the `XSD` from the `schema-location` attribute of the document itself. By default the validation is set to be _soft_. This means that the validation is performed but it's result is only printed into the log. A failing validation will then only cause a `WARN` in the log messages but nothing more. If the validation set to _hard_ a failing validation causes an exception in the merge process and no result is returned.
