@@ -1,4 +1,4 @@
-:toc:
+q:toc:
 toc::[]
 :idprefix:
 :idseparator: -
@@ -54,34 +54,22 @@ The merge of the child nodes (elements and text nodes) uses the base element as 
 Now for each child element in the patch element a match is searched in the base element. To do this the `<handling>` element for each child element _p_ in the patch is retrieved. The namespace of _p_
 is relevant on how the recursive element merge is invoked but of no interest in this section. To determine a match between an base element _b_ and _p_ the retrieved `<handling>` elements `<criterion>` is considered. Depending in it's _xpath_ evaluation _b_ and _p_ can be declared to match and represent the same object. The merge algorithm is then invoked on _b_ and _p_ and it's result replaces _b_ in the base. _p_ is then removed from the patch.
 
-For this procedure text nodes are considered part of the predeccesing  element. If the first child nodes of the patch element are only text nodes they're considered part of the subsequent element. Text nodes coming from the patch are always placed behing text nodes from the base.
+For this procedure text nodes are considered part of the predeccesing  element. If the first child nodes of the patch element are only text nodes they're considered part of the subsequent element. Text nodes coming from the patch are always placed behing text nodes from the base. If text nodes from the matched base element and the matched patch element contain the same text those are considered to be the same and only one of both is put into the merge result.
 
 ==== Handling the Remaining Patch Elements.
-If the patch element still has child nodes they are now accumulated into the base element. To sustain as much ordered structure from the base and the patch elements a mapping is created between the original base and patch elements. Such a map is shown below:
+If the patch element still has child nodes they are now accumulated into the base element. To sustain as much ordered structure from the base and the patch elements a mapping is created between the original base and patch elements. The mapping can be understood as an _alignment_ of the base and the patch element. Such an alignment can be seen below.
 
-TODO Map
+.Example for the document alignment
+image::resources/mapping.png
 
-= Legacy Documentation
+As it is shown in the figure above the element `<a>` above `<b>` will also be there in the merge result. The elements between `<b>` and  `<d>` will be kept between the two although the elements from the patch will be insterted after the elements from the base. This behavior is independent of the chosen `ConflictHandlingType`.
 
-[TIP]
-A `<Handling>` is visible in `./parent::*/descendant::Handling` until it gets overwritten.
+This approach works for simple structures as in the figure above. A more interwined structure won't be merged without loss of some of the structure. Therefore the structure preservation can be seen as a _best effort_ service.
 
-The current handling is always associated with a namespace (or two if another handling was referenced). If two elements of one other namespace get matched a, whole new  and independend merge process starts with those elements as document roots. The result will be attached to the current document as a normal element.
+==== Optional Validation
+The main goal of this merge algorithm is to preserve as much information from the input documents into the merge result. The documents structure as defined in it's document definition is one of those. At the current state of implementation some assumptions are made concerning the possible structure of documents. We assume that
 
-Elements that don't get matched with an element in the other document will be attached below the matched elements namewise (i.e first the matched `<a>`, then the single `<a>`, then the matched `<b>` and so on ...).
+* an element occurs once or arbitrary often as a child element
+* only occurs in a sequence (i.e. `abbbc` but not `ababac`) or it's position isn't relevant to the document definition (in XSD this is declared with the `<xsd:choice/>` element)
 
-Furthermore the algorithm keeps track of the elements declared _unique_ by it's handling objects. If an _unique_ element in the current `./child::*` axis occurs more than once an exception will be thrown (`MultipleInstancesOfUniqueElementException`).
-
-After merging the child elements the algorithm merges the attributes according to the `<Attribute>` objects and the textual content according to the `<Content>` object. If an `<Attribute>` object for a specific attribute isn't specified, the default `<Attribute attachable="false">` will be used. This holds analogous for the textual content.
-
-== Validating the result
-After the merge process finished the result can be validated against it's referenced document definitions. As for now the validation only supports locally stored definitions. Declaring a definition via URL is currently not supported.
-
-By default the validation process uses the schema information from the result document. Declaring the _location_ attribute in the `<Definition>` element of the merge schema or one of its child nodes replaces the information from the _schema-location_ attribute in the merge result for the validation. If the merge result isn't a valid document of it's namespace an excpetion will be thrown (`ValidationException`).
-
-In some cases the document definition specifies a more complex structure that the algorithm can't sustain during the merge process (i.e. exactly 3 elements of a type or a structure like `<a/> <b/> <a/>`). Then it's possible to deactivate the validation via
-[source, java]
-xmlLawMerger.setValidation(false);
-
-The validation of subdocuments is deactivated by default.
-
+With this assumptions some structures cannot be sustained and a valid merge won't be possible with some valid documents as input.

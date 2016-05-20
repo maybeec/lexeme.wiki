@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<diagram program="umlet" version="13.3">
+  <zoom_level>19</zoom_level>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>532</x>
+      <y>323</y>
+      <w>190</w>
+      <h>342</h>
+    </coordinates>
+    <panel_attributes>Base Element
+--
+&lt;root&gt;
+    &lt;a/&gt;
+    &lt;b/&gt;
+    &lt;c/&gt;
+
+    
+    &lt;d/&gt;
+    
+&lt;/root&gt;</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>722</x>
+      <y>323</y>
+      <w>190</w>
+      <h>342</h>
+    </coordinates>
+    <panel_attributes>Patch Element
+--
+&lt;root&gt;
+
+    &lt;b/&gt;
+    
+    &lt;e/&gt;
+    &lt;f/&gt;
+    &lt;d/&gt;
+    &lt;g/&gt;
+&lt;/root&gt;</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>57</x>
+      <y>323</y>
+      <w>190</w>
+      <h>342</h>
+    </coordinates>
+    <panel_attributes>Base Element
+--
+&lt;root&gt;
+    &lt;a/&gt;
+    &lt;b/&gt;
+    &lt;c/&gt;   
+    &lt;d/&gt;
+&lt;/root&gt;</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>247</x>
+      <y>323</y>
+      <w>190</w>
+      <h>342</h>
+    </coordinates>
+    <panel_attributes>Patch Element
+--
+&lt;root&gt;
+    &lt;b/&gt;
+    &lt;e/&gt;
+    &lt;f/&gt;
+    &lt;d/&gt;
+    &lt;g/&gt;
+&lt;/root&gt;</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>418</x>
+      <y>456</y>
+      <w>152</w>
+      <h>76</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;&lt;-
+align</panel_attributes>
+    <additional_attributes>60.0;20.0;10.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>1007</x>
+      <y>323</y>
+      <w>228</w>
+      <h>342</h>
+    </coordinates>
+    <panel_attributes>Merged Element
+--
+&lt;root&gt;
+    &lt;a/&gt;
+    &lt;b/&gt;
+    &lt;c/&gt;
+    &lt;e/&gt;
+    &lt;f/&gt;
+    &lt;d/&gt;
+    &lt;g/&gt;
+&lt;/root&gt;</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>893</x>
+      <y>456</y>
+      <w>152</w>
+      <h>76</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;&lt;-
+merge</panel_attributes>
+    <additional_attributes>60.0;20.0;10.0;20.0</additional_attributes>
+  </element>
+</diagram>
