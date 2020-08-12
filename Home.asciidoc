@@ -47,4 +47,4 @@ org.jdom2.Document merge(File base, String patch, String charset, ConflictHandli
 String mergeInString(File base, String patch, String charset, ConflictHandlingType c)
 
 === ConflictHandlingTypes
-Take a look at https://github.com/maybeec/lexeme/blob/master/src/main/java/com/github/maybeec/lexeme/ConflictHandlingType.java#L12[ConflictHandlingTypes enums] for available conflict handling strategies during the merge process.
+Take a look at https://github.com/maybeec/lexeme/blob/master/src/main/java/com/github/maybeec/lexeme/ConflictHandlingType.java#L12[ConflictHandlingType enum] for available conflict handling strategies during the merge process.
