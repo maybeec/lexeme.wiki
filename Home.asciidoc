@@ -47,10 +47,4 @@ org.jdom2.Document merge(File base, String patch, String charset, ConflictHandli
 String mergeInString(File base, String patch, String charset, ConflictHandlingType c)
 
 === ConflictHandlingTypes
-LeXeMe supports 4 strategies to handle conflicts during the merge process:
-
-|===
-| |Prefere values from Base | Prefere values from Patch
-|No text attachment|BASEOVERWRITE|PATCHOVERWRITE
-|Text attachment|BASEATTACHOROVERWRITE|PATCHATTACHOROVERWRITE
-|===
+Take a look at https://github.com/maybeec/lexeme/blob/master/src/main/java/com/github/maybeec/lexeme/ConflictHandlingType.java#L12[ConflictHandlingTypes] for available conflict handling strategies during the merge process.
